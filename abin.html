@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Local Blood Donation Tracker - Trial</title>
+    <style>
+        /* Page Background */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            /* 👇 Replace the URL below with your image path (e.g., './images/bg.jpg') */
+            <img src="img/";
+            background-size: cover;
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* Container */
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            background: rgba(0, 0, 0, 0.5); /* Slightly darker for better contrast */
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        h1, h2, h3 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        input, select, button {
+            width: 100%;
+            margin: 10px 0;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            background-color: #ff4e50;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #ff758c;
+        }
+
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        li {
+            background: rgba(255, 255, 255, 0.2);
+            margin: 5px 0;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        label {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Local Blood Donation Tracker</h1>
+
+        <!-- Register Donor -->
+        <h2>Register Donor</h2>
+        <label>Name:</label>
+        <input type="text" id="name">
+        <label>Blood Group:</label>
+        <select id="blood_group">
+            <option value="">Select</option>
+            <option>A+</option><option>A-</option>
+            <option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option>
+            <option>O+</option><option>O-</option>
+        </select>
+        <label>City:</label>
+        <input type="text" id="city">
+        <button onclick="registerDonor()">Register</button>
+
+        <!-- Search Donor -->
+        <h2>Search Donor</h2>
+        <label>Blood Group:</label>
+        <select id="search_blood_group">
+            <option value="">Select</option>
+            <option>A+</option><option>A-</option>
+            <option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option>
+            <option>O+</option><option>O-</option>
+        </select>
+        <label>City:</label>
+        <input type="text" id="search_city">
+        <button onclick="searchDonor()">Search</button>
+
+        <h3>Results:</h3>
+        <ul id="results"></ul>
+    </div>
+
+    <script>
+        if(!localStorage.getItem('donors')) {
+            localStorage.setItem('donors', JSON.stringify([]));
+        }
+
+        function registerDonor() {
+            const name = document.getElementById('name').value;
+            const blood_group = document.getElementById('blood_group').value;
+            const city = document.getElementById('city').value;
+
+            if(!name || !blood_group || !city) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            let donors = JSON.parse(localStorage.getItem('donors'));
+            donors.push({name, blood_group, city});
+            localStorage.setItem('donors', JSON.stringify(donors));
+
+            alert('Donor Registered!');
+            document.getElementById('name').value = '';
+            document.getElementById('blood_group').value = '';
+            document.getElementById('city').value = '';
+        }
+
+        function searchDonor() {
+            const blood_group = document.getElementById('search_blood_group').value;
+            const city = document.getElementById('search_city').value;
+
+            let donors = JSON.parse(localStorage.getItem('donors'));
+            let results = donors.filter(d => d.blood_group === blood_group && d.city.toLowerCase() === city.toLowerCase());
+
+            const ul = document.getElementById('results');
+            ul.innerHTML = '';
+            if(results.length === 0) {
+                ul.innerHTML = '<li>No donors found</li>';
+            } else {
+                results.forEach(d => {
+                    ul.innerHTML += `<li>${d.name} - ${d.blood_group} - ${d.city}</li>`;
+                });
+            }
+        }
+    </script>
+</body>
+</html>
